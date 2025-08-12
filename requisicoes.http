@@ -1,0 +1,16 @@
+POST http://localhost:3333/courses
+Content-Type: application/json
+
+{
+  "title": "Novo curso",
+  "duration": "Duração"
+}
+
+###
+
+GET http://localhost:3333/courses
+
+
+###
+
+GET http://localhost:3333/courses/8798a918-0315-4736-a2ff-7f8e06a5256e
