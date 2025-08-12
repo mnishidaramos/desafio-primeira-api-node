@@ -1,14 +1,31 @@
-const fastify = require('fastify');
+import fastify from 'fastify';
+import crypto from 'node:crypto';
 
-const server = fastify();
+type Course = {
+  id?: string;
+  title: string;
+  duration: string;
+};
 
-const courses = [
+const server = fastify({
+  logger: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'HH:MM:ss Z',
+        ignore: 'pid,hostname',
+      },
+    },
+  },
+});
+
+const courses: Course[] = [
   { id: '1', title: 'Node.js Basics', duration: '3 hours' },
   { id: '2', title: 'Advanced Node.js', duration: '5 hours' },
   { id: '3', title: 'Node.js for Beginners', duration: '2 hours' },
 ];
 
-server.get('/', async (request, reply) => {
+server.get('/', async () => {
   return { message: 'Hello, World!' };
 });
 
@@ -17,7 +34,10 @@ server.get('/courses', () => {
 });
 
 server.get('/courses/:id', (request, reply) => {
-  const { id } = request.params;
+  type Params = {
+    id: string;
+  };
+  const { id } = request.params as Params;
   const course = courses.find(c => c.id === id);
   if (!course) {
     return reply.status(404).send({ error: 'Course not found' });
@@ -26,7 +46,7 @@ server.get('/courses/:id', (request, reply) => {
 });
 
 server.post('/courses', (request, reply) => {
-  const { title, duration } = request.body;
+  const { title, duration } = request.body as Course;
 
   if (!title || !duration) {
     return reply
