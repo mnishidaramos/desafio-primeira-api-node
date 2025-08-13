@@ -2,8 +2,8 @@ POST http://localhost:3333/courses
 Content-Type: application/json
 
 {
-  "title": "Curso Node.js",
-  "duration": "1 semana"
+  "title": "Curso TypeScript.js",
+  "duration": "2 dias"
 }
 
 ###
@@ -13,4 +13,4 @@ GET http://localhost:3333/courses
 
 ###
 
-GET http://localhost:3333/courses/ded41626-1f25-4c23-8526-1febc1730e5c
+GET http://localhost:3333/courses/c117f1c8-4312-42fe-8e36-fd9fb8117d2a
