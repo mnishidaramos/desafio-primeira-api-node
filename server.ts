@@ -1,11 +1,7 @@
+import { eq } from 'drizzle-orm';
 import fastify from 'fastify';
-import crypto from 'node:crypto';
-
-type Course = {
-  id?: string;
-  title: string;
-  duration: string;
-};
+import { db } from './src/database/client.ts';
+import { courses } from './src/database/schema.ts';
 
 const server = fastify({
   logger: {
@@ -19,47 +15,57 @@ const server = fastify({
   },
 });
 
-const courses: Course[] = [
-  { id: '1', title: 'Node.js Basics', duration: '3 hours' },
-  { id: '2', title: 'Advanced Node.js', duration: '5 hours' },
-  { id: '3', title: 'Node.js for Beginners', duration: '2 hours' },
-];
-
 server.get('/', async () => {
   return { message: 'Hello, World!' };
 });
 
-server.get('/courses', () => {
-  return { courses };
+server.get('/courses', async () => {
+  const result = await db
+    .select({
+      id: courses.id,
+      title: courses.title,
+      duration: courses.duration,
+    })
+    .from(courses);
+  return { courses: result };
 });
 
-server.get('/courses/:id', (request, reply) => {
+server.get('/courses/:id', async (request, reply) => {
   type Params = {
     id: string;
   };
   const { id } = request.params as Params;
-  const course = courses.find(c => c.id === id);
-  if (!course) {
-    return reply.status(404).send({ error: 'Course not found' });
+  const result = await db.select().from(courses).where(eq(courses.id, id));
+
+  if (result.length > 0) {
+    return { course: result[0] };
   }
-  return { course };
+
+  return reply.status(404).send({ error: 'Curso não encontrado' });
 });
 
-server.post('/courses', (request, reply) => {
-  const { title, duration } = request.body as Course;
+server.post('/courses', async (request, reply) => {
+  type Body = {
+    title: string;
+    duration: string;
+  };
+  const { title, duration } = request.body as Body;
 
   if (!title || !duration) {
     return reply
       .status(400)
       .send({ error: 'Título e duração são obrigatórios' });
   }
-  const newCourse = {
-    id: crypto.randomUUID(),
-    title,
-    duration,
-  };
-  courses.push(newCourse);
-  reply.status(201).send({ newCourse });
+
+  const result = await db
+    .insert(courses)
+    .values({
+      title,
+      duration,
+    })
+    .returning();
+
+  reply.status(201).send({ newCourse: result[0].id });
 });
 
 server.listen({ port: 3333 }).then(() => {
