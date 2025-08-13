@@ -1,5 +1,4 @@
 import { fastifySwagger } from '@fastify/swagger';
-import { fastifySwaggerUi } from '@fastify/swagger-ui';
 import fastify from 'fastify';
 import {
   jsonSchemaTransform,
@@ -10,6 +9,7 @@ import {
 import { createCourseRoute } from './src/routes/create-course.ts';
 import { getCourseByIdRoute } from './src/routes/get-course-by-id.ts';
 import { getCoursesRoute } from './src/routes/get-courses.ts';
+import scalarAPIReference from '@scalar/fastify-api-reference';
 
 const server = fastify({
   logger: {
@@ -23,19 +23,24 @@ const server = fastify({
   },
 }).withTypeProvider<ZodTypeProvider>();
 
-server.register(fastifySwagger, {
-  openapi: {
-    info: {
-      title: 'Desafio Node.js',
-      version: '1.0.0',
+if (process.env.NODE_ENV === 'development') {
+  server.register(fastifySwagger, {
+    openapi: {
+      info: {
+        title: 'Desafio Node.js',
+        version: '1.0.0',
+      },
     },
-  },
-  transform: jsonSchemaTransform,
-});
+    transform: jsonSchemaTransform,
+  });
 
-server.register(fastifySwaggerUi, {
-  routePrefix: '/docs',
-});
+  server.register(scalarAPIReference, {
+    routePrefix: '/docs',
+    configuration: {
+      theme: 'kepler',
+    },
+  });
+}
 
 server.register(createCourseRoute);
 server.register(getCoursesRoute);
